@@ -1,5 +1,118 @@
 # HerEchoes — Estado Actual del Proyecto
-**Última actualización:** 2026-09-16
+**Última actualización:** 2026-12-16
+
+---
+
+## 🟢 SESIÓN 2026-12-16 — Enero completo + 09/30 completado + febrero completo
+
+### Estado del contenido
+- **1097 registros** en `assets/data/her_echoes.json`.
+- Todos los días con contenido tienen 3 o más registros, con al menos 1 FREE.
+- **Días sin registro:** 10/10 y 10/25.
+- Último push de contenido: 2026-12-16, commit `d593147` (registros 01/11–01/20, 30 imágenes; 975 registros).
+
+### Agregado después de ese push (⚠️ pendiente de subir a GitHub)
+122 registros nuevos en tres lotes.
+
+**Lote 1 — 35 registros:** 33 para 01/21–01/31 y 2 para 09/30. Copia: `assets/data/her_echoes_0121-0131.json` (no se sube). Faltan 2 imágenes: `foote_01` y `esquivel_01`.
+
+| Día | Registros (`woman_id` = `image_card_ID`) |
+|---|---|
+| 01/21 | Sophia Jex-Blake (`jexblake_01`), Helen Gwynne-Vaughan (`gwynne_vaughan_01`), Judith Merril (`merril_01`) |
+| 01/22 | Beatrice Webb (`webb_beatrice_01`), Eva Klein (`klein_eva_01`), Else Lasker-Schüler (`lasker_schuler_01`) |
+| 01/23 | Elizabeth Blackwell (`blackwell_01`), Gertrude B. Elion (`elion_01`), Camilla Collett (`collett_01`) |
+| 01/24 | Edith Wharton (`wharton_01`), Berta Karlik (`karlik_01`), Vicki Baum (`baum_vicki_01`) |
+| 01/25 | Jane Richardson (`richardson_jane_01`), Margery Sharp (`sharp_margery_01`), Buchi Emecheta (`emecheta_01`) |
+| 01/26 | Joan Steitz (`steitz_01`), Julia Anna Gardner (`gardner_julia_01`), Mary Mapes Dodge (`dodge_01`) |
+| 01/27 | Beatrice Tinsley (`tinsley_01`), Margaret Mayall (`mayall_01`), Barbara York Main (`main_01`) |
+| 01/28 | Edith Flanigen (`flanigen_01`), Helen Sawyer Hogg (`hogg_01`), Susan Choi (`choi_01`) |
+| 01/29 | Linda B. Buck (`buck_linda_01`), Janet Frame (`frame_01`), Colleen McCullough (`mccullough_01`) |
+| 01/30 | Paris Pişmiş (`pismis_01`), Barbara W. Tuchman (`tuchman_01`), Ida Holz (`holz_ida_01`) |
+| 01/31 | Alva Myrdal (`myrdal_01`), Sofya Yanovskaya (`yanovskaya_01`), Marie Luise Kaschnitz (`kaschnitz_01`) |
+| 09/30 | Eunice Newton Foote (`foote_01`), Laura Esquivel (`esquivel_01`) |
+
+**Lote 2 — 45 registros:** 3 por día para 02/01–02/15. Copia: `assets/data/her_echoes_0201-0215.json` (no se sube).
+
+| Día | Registros (`woman_id` = `image_card_ID`) |
+|---|---|
+| 02/01 | Ruth Teitelbaum (`teitelbaum_01`), Melba Phillips (`phillips_melba_01`), Wisława Szymborska (`szymborska_01`) |
+| 02/02 | Mary-Dell Chilton (`chilton_01`), Gertrude Blanch (`blanch_01`), Carol Emshwiller (`emshwiller_01`) |
+| 02/03 | Gertrude Stein (`stein_01`), Muriel Mussells Seyfert (`mussells_seyfert_01`), Moira Dunbar (`dunbar_moira_01`) |
+| 02/04 | Christine Petit (`petit_christine_01`), Božena Němcová (`nemcova_01`), Helen Dodson Prince (`dodson_prince_01`) |
+| 02/05 | Margaret Oakley Dayhoff (`dayhoff_01`), Edith Alice Müller (`muller_edith_01`), Margaret Millar (`millar_01`) |
+| 02/06 | Margaret Harwood (`harwood_01`), Assia Djebar (`djebar_01`), Maxine Kumin (`kumin_01`) |
+| 02/07 | Janaki Ammal (`ammal_01`), Ruth Sager (`sager_01`), Laura Ingalls Wilder (`ingalls_wilder_01`) |
+| 02/08 | Valerie Thomas (`thomas_valerie_01`), Elizabeth Langdon Williams (`williams_elizabeth_01`), Iris Murdoch (`murdoch_01`) |
+| 02/09 | Peggy Whitson (`whitson_01`), Ellen Hutchins (`hutchins_01`), Caroline Furness (`furness_01`) |
+| 02/10 | Edith Clarke (`clarke_edith_01`), Marie-Anne Paulze Lavoisier (`lavoisier_01`), Michiko Ishimure (`ishimure_01`) |
+| 02/11 | Mary Jackson (`jackson_mary_01`), Anne Stine Ingstad (`ingstad_01`), May Ziadeh (`ziadeh_01`) |
+| 02/12 | Kathleen McNulty Antonelli (`antonelli_kay_01`), Hanna Neumann (`neumann_hanna_01`), Judy Blume (`blume_01`) |
+| 02/13 | Fay Ajzenberg-Selove (`ajzenberg_01`), María Orosa (`orosa_01`), Miyamoto Yuriko (`miyamoto_01`) |
+| 02/14 | Agnes Pockels (`pockels_01`), Margaret E. Knight (`knight_01`), Andrea Levy (`levy_andrea_01`) |
+| 02/15 | Maxine Singer (`singer_maxine_01`), Thelma Estrin (`estrin_thelma_01`), Martha Gellhorn (`gellhorn_01`) |
+
+**Lote 3 — 42 registros:** 3 por día para 02/16–02/29 (incluye 02/29). Copia: `assets/data/her_echoes_0216-0229.json` (no se sube).
+
+| Día | Registros (`image_card_ID`) |
+|---|---|
+| 02/16 | Chien-Shiung Wu (`wu_01`), Kono Yasui (`yasui_01`), Angela Olive Carter (`carter_01`) |
+| 02/17 | Rózsa Péter (`peter_rozsa_01`), Ruth Rendell (`rendell_01`), Mary L. Boas (`boas_01`) |
+| 02/18 | Toni Morrison (`morrison_toni_01`), Mary Amdur (`amdur_01`), Audre Lorde (`lorde_audre_01`) |
+| 02/19 | Jennifer Doudna (`doudna_01`), Carson McCullers (`mccullers_01`), Dolors Aleu i Riera (`aleu_01`) |
+| 02/20 | Mildred Dresselhaus (`dresselhaus_01`), Laura Bassi (`bassi_01`), Matilde Hidalgo de Procel (`hidalgo_01`) |
+| 02/21 | Inge Lehmann (`lehmann_inge_01`), Lyudmila Ulitskaya (`ulitskaya_01`), Hannah Fry (`fry_01`) |
+| 02/22 | Lucille Farrier Stickel (`stickel_01`), Edna St. Vincent Millay (`millay_01`), Elizabeth Bowen (`bowen_01`) |
+| 02/23 | Agnes Arber (`arber_01`), Svetlana Gerasimenko (`gerasimenko_01`), Anneli Cahn Lax (`lax_01`) |
+| 02/24 | Katherine Johnson (`johnson_katherine_01`), Julieta Fierro (`fierro_01`), Marjorie Courtenay-Latimer (`courtenay_latimer_01`) |
+| 02/25 | Julieta Lanteri (`lanteri_01`), Lesya Ukrainka (`ukrainka_01`), Maria Margaretha Kirch (`kirch_01`) |
+| 02/26 | Anandi Gopal Joshi (`joshi_01`), Helen Megaw (`megaw_01`), Elisabeth Eybers (`eybers_01`) |
+| 02/27 | Mary-Claire King (`king_mary_claire_01`), Hertha Sponer (`sponer_01`), Alki Zei (`zei_01`) |
+| 02/28 | Carmen Laforet (`laforet_01`), Emily Warren Roebling (`roebling_01`), Eva von Bahr (`von_bahr_01`) |
+| 02/29 | Ene Ergma (`ergma_01`), Nh. Dini (`dini_01`), Emily Ruete (`ruete_01`) |
+
+**Imágenes faltantes (2026-12-16): 80** en `images/cards/<image_card_ID>.webp`: 2 del lote 1, 37 del lote 2 (02/03 Dunbar y todo 02/04–02/15) y 41 del lote 3 (todas menos `carter_01`, que ya existe). Subirlas junto con el JSON o antes, para no mostrar cards con la imagen default.
+
+### Criterios de selección vigentes
+- Privilegiar científicas y escritoras por sobre artistas.
+- Evitar mujeres religiosas, espiritistas o relacionadas con la hechicería.
+- Fuentes confiables y reputadas. Si una cita no se puede verificar, `quote_text_*` queda vacío.
+- Orden por día: 1 VERDADERO + 2 FALSO.
+
+### Datos sin confirmar (campo vacío)
+- `klein_eva_01`, `main_01`, `mussells_seyfert_01` y `estrin_thelma_01`: lugar de fallecimiento.
+- `williams_elizabeth_01`: de la muerte solo consta el año (1981).
+- `boas_01`: lugar de nacimiento. `amdur_01` y `aleu_01`: lugar de fallecimiento.
+- `ergma_01`: solo consta el país de nacimiento (Estonia). `von_bahr_01`: solo Suecia.
+- `nemcova_01`: la fecha de nacimiento es la oficial, pero está discutida (el texto lo aclara).
+
+### Otros
+- Angela Carter (`angela_carter_01`) tiene 2 registros: nacimiento 05/07 y muerte 02/16. Ambos usan `carter_01`.
+- Los 3 registros de 02/29 solo se muestran como día actual en años bisiestos.
+- `images/cards/anspach_01.webp`: no tiene registro. Se deja como está, sin subir (decisión del usuario).
+- Ida Holz usa `holz_ida_01`: `holz_01.webp` es de Eva Holz (wildcard de octubre de 2026). Antes de asignar un ID, revisar también `images/cards/`.
+- `her_echoes_0111-0120.json`: lote ya integrado al JSON principal, sin subir.
+- Este documento fusiona la versión de GitHub (2026-09-16) con la local (2026-09-27, panel de Emailing).
+
+---
+
+## 📧 Panel de Emailing ✅ (registrado 2026-09-27)
+
+**URL:** https://callmehector.cl/apps/herechoes/emailing.php
+
+Panel de administración con dos funciones:
+
+### 1. Newsletter — Suscriptores
+- Agrega correos a la base de suscriptores.
+- Botón "Ejecutar envío masivo (sender.php)" despacha `email/change-body.html` a todos los suscriptores con `status = 1`.
+- Solo para la lista general de newsletter, NO para invitaciones a influencers.
+
+### 2. Invitación individual — Invitada Especial (influencers / figuras públicas)
+- Envío 1 a 1 usando el template `email/invitacion-especial-template.html`.
+- Campos: **nombre de la destinataria**, **email**, **párrafo de saludo personalizado**.
+- El resto del email (imágenes, propuesta "Invitada Especial", botón App Store, footer legal) está fijo en el template — solo cambian nombre y párrafo.
+- NO se guarda en la base de suscriptores.
+
+👉 **Para escribirle a una influencer: usar esta página. Solo hay que redactar el párrafo de saludo personalizado.**
 
 ---
 
@@ -333,6 +446,7 @@ En sesión 27 se encontraron ~100 imágenes locales (`images/cards/`) sin subir 
 - **Pantalla de suscripción:** NUNCA usar toggle para trial — el trial es una tarjeta separada independiente
 - **Links legales en TODOS los flujos de compra:** `upsell_modal_free`, `upsell_modal_pro` y `plan_selection_screen` SIEMPRE deben tener links visibles a Términos y Privacidad
 - **`event_date` en her_echoes.json:** SIEMPRE formato **MM/DD** (ej. "07/01" = 1 de julio). Confirmado y normalizado en sesión 27 tras auditoría completa. `main.dart` genera la clave del día en este mismo formato — si algún script o carga futura usa DD/MM, romperá el filtro diario.
+- **`image_card_ID`:** SIEMPRE el nombre del archivo sin extensión (ej. `morgan_01`), NUNCA una URL. (2026-09-22: se corrigieron `morgan_01` y `somerville_01` que tenían URLs de Drive legacy.)
 - **Versionado iOS:** SIEMPRE editar SOLO `pubspec.yaml` (`version: X.X.X+N`). NUNCA tocar `CURRENT_PROJECT_VERSION`, `MARKETING_VERSION` en Xcode ni `CFBundleVersion` en Info.plist a mano — deben quedar siempre como variables `$(FLUTTER_BUILD_NUMBER)` / `$(FLUTTER_BUILD_NAME)` (fix permanente aplicado sesión 27). **Siempre verificar con `grep "^version:" pubspec.yaml` antes de compilar** — ambos números (marketing y build) deben subir juntos.
 - **her_echoes.json — carga (sesión 2026-08-17, confirmado en vivo sesión 2026-09-16):** el dataset se descarga desde GitHub raw en cada apertura de la app, con caché local (`SharedPreferences`) para uso offline y el asset empaquetado como último respaldo de emergencia. **Ya no requiere build nuevo para actualizar contenido** (a partir de usuarios en build 1.0.5+20 o superior). Confirmado funcionando en producción: push de un registro nuevo + imagen se reflejó en la app abierta sin reiniciarla.
 - **her_echoes.json — validación obligatoria antes de commit (sesión 2026-09-16):** correr SIEMPRE `python3 -m json.tool assets/data/her_echoes.json > /dev/null && echo OK` antes de cualquier `git push`. Prestar especial atención a comillas rectas `"` dentro de campos de texto (nombres de obras, canciones, citas dentro de citas) — deben escaparse como `\"` o rompen el archivo completo.
@@ -552,6 +666,7 @@ Imágenes:    https://raw.githubusercontent.com/01010app/her-echoes-app/main/ima
 her_echoes:  https://raw.githubusercontent.com/01010app/her-echoes-app/main/assets/data/her_echoes.json  ← carga remota desde sesión 2026-08-17, confirmada en vivo sesión 2026-09-16
 Wildcard:    https://raw.githubusercontent.com/01010app/her-echoes-app/main/assets/data/wildcard.json
 Panel admin: https://callmehector.cl/apps/herechoes/wildcard.php
+Emailing:    https://callmehector.cl/apps/herechoes/emailing.php   ← newsletter + invitación a influencers
 Privacidad:  https://callmehector.cl/apps/herechoes/privacidad.html
 Términos:    https://callmehector.cl/apps/herechoes/terminos.html
 App Store:   App ID 6760677188
@@ -595,7 +710,10 @@ v3.5-android-nav-fix             ✅ build 13 — versión App Store aprobada
 - [ ] Verificar estado actual de prueba cerrada Google Play (última info de sesión 26 indicaba ~21 mayo 2026, no confirmado desde entonces)
 
 ### Media prioridad
-- [ ] Completar JSON julio → diciembre
+- [ ] Subir a GitHub los 35 registros de 01/21–01/31 y 09/30 con sus imágenes
+- [ ] Crear las 80 imágenes faltantes (09/30 y 02/03–02/29) y subirlas con los 87 registros de febrero
+- [ ] Cargar registros de los días vacíos 10/10 y 10/25
+- [x] ~~Completar JSON julio → diciembre~~ — resuelto (2026-12-16), salvo 10/10 y 10/25
 - [ ] Revisar caso por caso los 17 `woman_id` con múltiples entradas restantes (no urgente — la mayoría son eventos reales distintos, no duplicados fantasma, pero vale la pena una segunda mirada tipo Anne Frank)
 - [ ] UpdateService: agregar soporte Android (actualmente `if (!Platform.isIOS) return;` bloquea todo el flujo en Android)
 - [ ] Push notifications (Firebase Cloud Messaging) — postergado
