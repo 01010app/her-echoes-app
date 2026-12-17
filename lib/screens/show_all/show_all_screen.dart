@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/subscription_provider.dart';
 import '../../core/language_provider.dart';
+import '../../core/woman_category.dart';
 import '../../widgets/cards/pro_badge.dart';
 import '../../widgets/cards/wildcard_badge.dart';
 import '../../widgets/filters/filter_chips_bar.dart';
@@ -54,50 +55,15 @@ class _ShowAllScreenState extends State<ShowAllScreen> {
     return !widget.todaysFreeIds.contains(id);
   }
 
-  String _primaryTag(Map<String, dynamic> w, bool isEnglish) {
-    final tag = isEnglish ? w['pro-tag01_en'] : w['pro-tag01_es'];
-    return (tag ?? '').toString().trim();
-  }
-
-  // Overrides manuales: usar cuando la heurística de "primera palabra"
-  // no basta (ej. la categoría real no es la primera palabra del tag,
-  // o dos tags con primera palabra distinta deberían agruparse igual).
-  // Clave = tag completo en minúsculas, Valor = categoría final.
-  static const Map<String, String> _categoryOverrides = {
-    'ex presidenta de chile': 'Líder',
-    'chilean president': 'Leader',
-    // 'poeta y escritora': 'Escritora',
-    // 'escritora y poeta': 'Escritora',
-  };
-
-  /// Normaliza un tag crudo (ej. "Activista por los derechos civiles")
-  /// a su categoría base (ej. "Activista"), agrupando variantes del
-  /// mismo tag bajo un solo filtro.
-  String _normalizeCategory(String rawTag) {
-    if (rawTag.isEmpty) return rawTag;
-    final lower = rawTag.toLowerCase();
-    if (_categoryOverrides.containsKey(lower)) {
-      return _categoryOverrides[lower]!;
-    }
-    final firstWord = rawTag.trim().split(RegExp(r'\s+')).first;
-    return firstWord;
-  }
-
-  List<String> _buildFilters(
-      List<Map<String, dynamic>> allWomenSource, bool isEnglish) {
-    final tags = <String>{};
-    for (final w in allWomenSource) {
-      final rawTag = _primaryTag(w, isEnglish);
-      if (rawTag.isEmpty) continue;
-      tags.add(_normalizeCategory(rawTag));
-    }
-    final sorted = tags.toList()..sort();
-    return [_kAllFilter, ...sorted];
+  /// TODAS + categorías fijas que tengan al menos un registro.
+  List<String> _buildFilters(List<Map<String, dynamic>> source) {
+    final present = source.map(WomanCategory.of).toSet();
+    return [_kAllFilter, ...WomanCategory.all.where(present.contains)];
   }
 
   String _filterLabel(String filter, bool isEnglish) {
     if (filter == _kAllFilter) return isEnglish ? 'ALL' : 'TODAS';
-    return filter.toUpperCase();
+    return WomanCategory.label(filter, isEnglish);
   }
 
   void _onFilterSelected(String filter) {
@@ -136,15 +102,13 @@ class _ShowAllScreenState extends State<ShowAllScreen> {
 
     // Filtros disponibles: se calculan sobre el dataset completo, no sobre
     // el ya filtrado, para que las categorías nunca desaparezcan al filtrar.
-    final filters = _buildFilters(combinedWomen, isEnglish);
+    final filters = _buildFilters(combinedWomen);
 
     // Aplica el filtro seleccionado (TODAS = sin filtro)
     final allWomen = _selectedFilter == _kAllFilter
         ? combinedWomen
         : combinedWomen
-            .where((w) =>
-                _normalizeCategory(_primaryTag(w, isEnglish)) ==
-                _selectedFilter)
+            .where((w) => WomanCategory.of(w) == _selectedFilter)
             .toList();
 
     final women = allWomen.take(_loadedCount).toList();

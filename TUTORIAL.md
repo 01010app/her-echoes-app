@@ -40,6 +40,7 @@ code ~/herechoes/assets/data/wildcard.json
     "pro-tag02_en": "Tag 2",
     "pro-tag01_es": "Tag 1 ES",
     "pro-tag02_es": "Tag 2 ES",
+    "category": "science",
     "_is_wildcard": true
   }
 ]
@@ -111,6 +112,7 @@ code ~/herechoes/assets/data/her_echoes.json
   "pro-tag02_en": "Century",
   "pro-tag01_es": "Profesión",
   "pro-tag02_es": "Siglo",
+  "category": "letters",
   "quote_text_en": "Quote in English.",
   "quote_text_es": "Cita en español.",
   "birth_date": "...",

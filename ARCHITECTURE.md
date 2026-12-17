@@ -36,6 +36,7 @@ Each record represents one woman and includes:
 - pro-tag02_en
 - pro-tag01_es
 - pro-tag02_es
+- category (science | letters | arts | music | leadership | sport)
 - quote_text_en
 - quote_text_es
 - bio_en

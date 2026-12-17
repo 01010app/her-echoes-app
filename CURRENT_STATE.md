@@ -9,12 +9,19 @@
 - **1097 registros** en `assets/data/her_echoes.json`.
 - Todos los días con contenido tienen 3 o más registros, con al menos 1 FREE.
 - **Días sin registro:** 10/10 y 10/25.
-- Último push de contenido: 2026-12-16, commit `d593147` (registros 01/11–01/20, 30 imágenes; 975 registros).
+- Último push de contenido: 2026-12-16, commit `ab364e8` (1097 registros, todas las imágenes en el repo).
 
-### Agregado después de ese push (⚠️ pendiente de subir a GitHub)
-122 registros nuevos en tres lotes.
+### Tabs de "Ver todas": 7 fijas (⚠️ código sin probar en simulador, requiere build)
+- TODAS, CIENCIA (314), LETRAS (288), ARTES (220), MÚSICA (102), LIDERAZGO (116), DEPORTE Y AVENTURA (57).
+- Campo nuevo `category` en los 1097 registros: `science`, `letters`, `arts`, `music`, `leadership`, `sport`. **Todo registro nuevo debe incluirlo** (después de `pro-tag02_es`).
+- Los `pro-tag` no cambiaron: las cards siguen mostrando la profesión específica.
+- Código: `lib/core/woman_category.dart` (orden, nombres y deducción por tags si falta `category`, ej. wildcards) y `lib/screens/show_all/show_all_screen.dart`.
+- Mover a una mujer de tab = cambiar su `category` en el JSON y hacer push, sin build. Cambiar nombres o cantidad de tabs sí requiere build.
 
-**Lote 1 — 35 registros:** 33 para 01/21–01/31 y 2 para 09/30. Copia: `assets/data/her_echoes_0121-0131.json` (no se sube). Faltan 2 imágenes: `foote_01` y `esquivel_01`.
+### Agregado el 2026-12-16 (subido a GitHub, commit `ab364e8`)
+122 registros nuevos en tres lotes, con todas sus imágenes.
+
+**Lote 1 — 35 registros:** 33 para 01/21–01/31 y 2 para 09/30. Copia: `assets/data/her_echoes_0121-0131.json` (no se sube).
 
 | Día | Registros (`woman_id` = `image_card_ID`) |
 |---|---|
@@ -69,8 +76,6 @@
 | 02/27 | Mary-Claire King (`king_mary_claire_01`), Hertha Sponer (`sponer_01`), Alki Zei (`zei_01`) |
 | 02/28 | Carmen Laforet (`laforet_01`), Emily Warren Roebling (`roebling_01`), Eva von Bahr (`von_bahr_01`) |
 | 02/29 | Ene Ergma (`ergma_01`), Nh. Dini (`dini_01`), Emily Ruete (`ruete_01`) |
-
-**Imágenes faltantes (2026-12-16): 80** en `images/cards/<image_card_ID>.webp`: 2 del lote 1, 37 del lote 2 (02/03 Dunbar y todo 02/04–02/15) y 41 del lote 3 (todas menos `carter_01`, que ya existe). Subirlas junto con el JSON o antes, para no mostrar cards con la imagen default.
 
 ### Criterios de selección vigentes
 - Privilegiar científicas y escritoras por sobre artistas.
@@ -710,8 +715,7 @@ v3.5-android-nav-fix             ✅ build 13 — versión App Store aprobada
 - [ ] Verificar estado actual de prueba cerrada Google Play (última info de sesión 26 indicaba ~21 mayo 2026, no confirmado desde entonces)
 
 ### Media prioridad
-- [ ] Subir a GitHub los 35 registros de 01/21–01/31 y 09/30 con sus imágenes
-- [ ] Crear las 80 imágenes faltantes (09/30 y 02/03–02/29) y subirlas con los 87 registros de febrero
+- [ ] Probar las tabs nuevas de "Ver todas", subir JSON + código y publicar un build nuevo
 - [ ] Cargar registros de los días vacíos 10/10 y 10/25
 - [x] ~~Completar JSON julio → diciembre~~ — resuelto (2026-12-16), salvo 10/10 y 10/25
 - [ ] Revisar caso por caso los 17 `woman_id` con múltiples entradas restantes (no urgente — la mayoría son eventos reales distintos, no duplicados fantasma, pero vale la pena una segunda mirada tipo Anne Frank)
