@@ -1,6 +1,7 @@
+import '../../core/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io' show Platform;
 import '../../core/theme/app_colors.dart';
@@ -51,6 +52,7 @@ class _OnboardingNameScreenState extends State<OnboardingNameScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
+        settings: AdaptiveLayout.fullWidthRoute,
         builder: (_) => HomeScreen(
           allWomen: widget.allWomen,
           todaysWomen: widget.todaysWomen,

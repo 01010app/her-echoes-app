@@ -1,6 +1,7 @@
+import '../../core/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/favorites_provider.dart';
@@ -216,6 +217,7 @@ class FavoritesScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
+                      settings: AdaptiveLayout.fullWidthRoute,
                       builder: (_) => CardDetailScreen(woman: woman),
                     ),
                   );

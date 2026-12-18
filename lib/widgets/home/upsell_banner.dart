@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:superellipse_shape/superellipse_shape.dart';
 
 class UpsellBanner extends StatelessWidget {
   final String title;
   final String subtitle;
-  final PhosphorIconData Function([PhosphorIconsStyle]) icon;
+  final IconData Function([PhosphorIconsStyle]) icon;
   final VoidCallback onTap;
 
   const UpsellBanner({

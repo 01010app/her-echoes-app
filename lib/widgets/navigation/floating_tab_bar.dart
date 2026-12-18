@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/language_provider.dart';
@@ -95,9 +95,63 @@ class FloatingTabBar extends StatelessWidget {
   }
 }
 
+/// Menú vertical para pantallas anchas (iPhone Duo abierto). Mismos botones
+/// y lógica que [FloatingTabBar]; se ubica a la derecha, centrado en alto.
+class VerticalTabBar extends StatelessWidget {
+  final int currentIndex;
+  final Function(int) onTabSelected;
+
+  const VerticalTabBar({
+    super.key,
+    required this.currentIndex,
+    required this.onTabSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnglish = context.watch<LanguageProvider>().isEnglish;
+    final items = [
+      (isEnglish ? "Home" : "Inicio", PhosphorIcons.house),
+      (isEnglish ? "Daily echo" : "Eco diario", PhosphorIcons.calendarBlank),
+      (isEnglish ? "Show all" : "Ver todas", PhosphorIcons.cardsThree),
+      (isEnglish ? "Favorites" : "Favoritas", PhosphorIcons.heart),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.24),
+            blurRadius: 16,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: 27),
+            _TabButton(
+              label: items[i].$1,
+              icon: items[i].$2,
+              index: i,
+              currentIndex: currentIndex,
+              onTap: onTabSelected,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _TabButton extends StatelessWidget {
   final String label;
-  final PhosphorIconData Function([PhosphorIconsStyle]) icon;
+  final IconData Function([PhosphorIconsStyle]) icon;
   final int index;
   final int currentIndex;
   final Function(int) onTap;

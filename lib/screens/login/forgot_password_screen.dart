@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'dart:io' show Platform;
 import '../../core/theme/app_colors.dart';
 import '../../widgets/system/app_button.dart';

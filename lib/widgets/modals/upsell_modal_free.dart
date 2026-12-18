@@ -3,16 +3,11 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../../core/language_provider.dart';
 import '../../core/subscription_provider.dart';
 import '../../screens/settings/legal_content_screen.dart';
 import '../system/app_button.dart';
-
-const _kPkgIndividual = 'individual';
-const _kPkgTrial      = 'trial';
-const _kPkgFamiliar   = 'familiar';
 
 enum _Plan { individual, familiar, trial }
 
@@ -27,9 +22,9 @@ class _UpsellModalFreeState extends State<UpsellModalFree> {
   _Plan _selected = _Plan.individual;
 
   bool _loadingOfferings = true;
-  Package? _pkgIndividual;
-  Package? _pkgTrial;
-  Package? _pkgFamiliar;
+  StorePlan? _pkgIndividual;
+  StorePlan? _pkgTrial;
+  StorePlan? _pkgFamiliar;
 
   bool _promoLoading = false;
   bool _restoring = false;
@@ -42,23 +37,12 @@ class _UpsellModalFreeState extends State<UpsellModalFree> {
 
   Future<void> _loadOfferings() async {
     try {
-      final offerings = await Purchases.getOfferings();
-      final current = offerings.current;
-      if (current == null) {
-        if (mounted) setState(() => _loadingOfferings = false);
-        return;
-      }
-      Package? ind, trial, fam;
-      for (final p in current.availablePackages) {
-        if (p.identifier == _kPkgIndividual) ind   = p;
-        if (p.identifier == _kPkgTrial)      trial = p;
-        if (p.identifier == _kPkgFamiliar)   fam   = p;
-      }
+      final plans = await context.read<SubscriptionProvider>().loadPlans();
       if (mounted) {
         setState(() {
-          _pkgIndividual    = ind;
-          _pkgTrial         = trial;
-          _pkgFamiliar      = fam;
+          _pkgIndividual    = plans[StorePlanKind.individual];
+          _pkgTrial         = plans[StorePlanKind.trial];
+          _pkgFamiliar      = plans[StorePlanKind.familiar];
           _loadingOfferings = false;
         });
       }
@@ -68,7 +52,7 @@ class _UpsellModalFreeState extends State<UpsellModalFree> {
     }
   }
 
-  Package? get _activePackage {
+  StorePlan? get _activePackage {
     switch (_selected) {
       case _Plan.individual: return _pkgIndividual;
       case _Plan.familiar:   return _pkgFamiliar;
@@ -76,13 +60,13 @@ class _UpsellModalFreeState extends State<UpsellModalFree> {
     }
   }
 
-  String _price(Package? pkg) => pkg?.storeProduct.priceString ?? '—';
+  String _price(StorePlan? pkg) => pkg?.priceString ?? '—';
 
   Future<void> _handlePurchase() async {
     final pkg = _activePackage;
     if (pkg == null) return;
     final subProvider = Provider.of<SubscriptionProvider>(context, listen: false);
-    final success = await subProvider.purchasePackage(pkg);
+    final success = await subProvider.purchase(pkg);
     if (success && mounted) Navigator.pop(context);
   }
 
@@ -120,7 +104,7 @@ class _UpsellModalFreeState extends State<UpsellModalFree> {
     setState(() => _promoLoading = true);
     try {
       if (Platform.isIOS) {
-        await Purchases.presentCodeRedemptionSheet();
+        await context.read<SubscriptionProvider>().presentCodeRedemptionSheet();
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

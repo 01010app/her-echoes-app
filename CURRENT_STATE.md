@@ -1,22 +1,58 @@
 # HerEchoes — Estado Actual del Proyecto
-**Última actualización:** 2026-12-16
+**Última actualización:** 2026-12-18
 
 ---
 
-## 🟢 SESIÓN 2026-12-16 — Enero completo + 09/30 completado + febrero completo
+## 🟢 SESIÓN 2026-12-16/18 — Año completo (366 días)
 
 ### Estado del contenido
-- **1097 registros** en `assets/data/her_echoes.json`.
+- **1103 registros** en `assets/data/her_echoes.json` (local; GitHub tiene 1097 hasta subir el lote de octubre).
 - Todos los días con contenido tienen 3 o más registros, con al menos 1 FREE.
-- **Días sin registro:** 10/10 y 10/25.
+- **Días sin registro:** ninguno. Los 366 días tienen 3+ registros y al menos 1 FREE.
 - Último push de contenido: 2026-12-16, commit `ab364e8` (1097 registros, todas las imágenes en el repo).
 
+### iPhone Duo — layout adaptable + build 1.0.6 (21) (⚠️ código sin compilar ni probar todavía)
+- Diseño: Figma `her-echoes`, frame "iPhone Duo" (nodo 822:1618).
+- `lib/core/adaptive_layout.dart`: `AdaptiveLayout.isWide` (≥ 800 × 600 y horizontal), `PhoneFrame` (teléfono centrado, máx. 430 pt), `AdaptivePageTransitionsBuilder` y `HomeTabs` (pestaña activa compartida).
+- **Duo abierto en horizontal:** detalle en dos columnas (foto | contenido 393 pt | menú vertical). Share y Añadir a Favoritas quedan fijos abajo, en Biografía y en Legado. Fuente y Reportar son desplegables al final del contenido. Inicio, Eco diario, Ver todas y Favoritas se ven como teléfono centrado, con el menú vertical a la derecha. El resto de las pantallas, como teléfono centrado.
+- **Duo abierto en vertical** (o cualquier pantalla > 500 pt que no sea wide): toda la app como teléfono centrado.
+- **Plegado / teléfono:** sin cambios.
+- Las rutas al detalle y las que van a `HomeScreen` usan `settings: AdaptiveLayout.fullWidthRoute`. **Toda ruta nueva que necesite ancho completo debe llevarlo.**
+- Menú vertical: `VerticalTabBar` en `floating_tab_bar.dart`. Desde el detalle cambia de pestaña y vuelve a Inicio.
+- **Inicio (Duo abierto):** engranaje de Configuración en círculo sombreado sobre el menú vertical (`AppHeader(showSettings: false)`).
+- **Ver todas (Duo abierto):** logo y categorías en columna a la izquierda, tarjetas a todo el alto a la derecha (`ShowAllScreen(wide: true)`).
+- **Configuración (Duo abierto):** estilo tododo. Lista a la izquierda (ítem activo en rojo), panel con navegación propia al centro (2º nivel, ej. Preferencias › Idioma) y menú vertical a la derecha. Las subpantallas aceptan `embedded: true` (sin barra propia).
+- **Login / Onboarding en pantalla grande:** fondo a todo el ancho y contenido centrado (`AdaptiveLayout.contentMaxWidthOf`). En el teléfono no cambian.
+- Fixes de esta pasada, que aplican también al teléfono: el lugar largo de nacimiento ya no desborda (se corta con "…"), y la fecha del recuadro "En…" usa la fecha del registro (antes, hoy + año actual).
+- Dependencias: `phosphor_flutter` → `phosphor_icons` (Flutter 3.44+); `purchases_flutter` → `in_app_purchase`. Flutter 3.50.1, Xcode 27.2, simulador iPhone Duo en DeviceHub (`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`).
+- Versión `1.0.6+21`. `IPHONEOS_DEPLOYMENT_TARGET` 13.0 → 15.0 (el Podfile ya estaba en 15.0).
+- **Badge "Made for iPhone Duo":** compilar con Xcode 27.1 / iOS 27.1 SDK y subir capturas del iPhone Duo en App Store Connect (pestaña iPhone Duo): exterior 1398×2034 / 2034×1398, interior 2007×2853 / 2853×2007. El OS mínimo no lo define.
+- Desde abril de 2027, Apple exigirá SDK de iOS 27 y capturas del Duo.
+
+### Compras sin RevenueCat — build 1.0.6 (⚠️ sin compilar ni probar en sandbox)
+- `purchases_flutter` reemplazado por `in_app_purchase` (+ `_android`, `_storekit`). StoreKit 2 en iOS, Play Billing en Android.
+- `lib/core/subscription_provider.dart`: `StorePlan`/`StorePlanKind`, `loadPlans()`, `purchase()`, `restorePurchases()`, `checkStatus()`, `presentCodeRedemptionSheet()`, `activePlan`. Product IDs iOS `cl.callmehector.herechoes.*.annual` / Android `cl.herechoes.*.annual`.
+- Estado PRO: iOS lee `Transaction.currentEntitlements` mediante el canal nativo `herechoes/storekit` (`ios/Runner/AppDelegate.swift`, que incluye la familia compartida); Android, `queryPastPurchases`. Se revisa al abrir y al volver a primer plano. Último estado en caché (`is_pro_cache_v1`).
+- **Sin validación en servidor** (solo en el dispositivo). Sin dashboard de RevenueCat: las métricas quedan en App Store Connect y Play Console.
+- Suscriptores actuales: sus suscripciones están en Apple/Google, así que la app las detecta sin migración.
+- Probar en sandbox: compra de los 3 planes, cancelar, "Pedir permiso", restaurar, canje de código, plan familiar compartido y vencimiento. En Android, prueba interna.
+
 ### Tabs de "Ver todas": 7 fijas (⚠️ código sin probar en simulador, requiere build)
-- TODAS, CIENCIA (314), LETRAS (288), ARTES (220), MÚSICA (102), LIDERAZGO (116), DEPORTE Y AVENTURA (57).
-- Campo nuevo `category` en los 1097 registros: `science`, `letters`, `arts`, `music`, `leadership`, `sport`. **Todo registro nuevo debe incluirlo** (después de `pro-tag02_es`).
+- TODAS, CIENCIA (315), LETRAS (292), ARTES (220), MÚSICA (102), LIDERAZGO (117), DEPORTE Y AVENTURA (57).
+- Campo nuevo `category` en todos los registros: `science`, `letters`, `arts`, `music`, `leadership`, `sport`. **Todo registro nuevo debe incluirlo** (después de `pro-tag02_es`).
 - Los `pro-tag` no cambiaron: las cards siguen mostrando la profesión específica.
 - Código: `lib/core/woman_category.dart` (orden, nombres y deducción por tags si falta `category`, ej. wildcards) y `lib/screens/show_all/show_all_screen.dart`.
 - Mover a una mujer de tab = cambiar su `category` en el JSON y hacer push, sin build. Cambiar nombres o cantidad de tabs sí requiere build.
+
+### Lote 4 — 6 registros (2026-12-18, ⚠️ pendiente de subir con sus imágenes)
+Copia: `assets/data/her_echoes_1010-1025.json` (no se sube). Ya incluyen `category`.
+
+| Día | Registros (`image_card_ID`) |
+|---|---|
+| 10/10 | Mercè Rodoreda (`rodoreda_01`, FREE), Clare Hollingworth (`hollingworth_01`), Damiana Eugenio (`eugenio_01`) |
+| 10/25 | Maria Czaplicka (`czaplicka_01`, FREE), Anne Tyler (`tyler_anne_01`), Funmilayo Ransome-Kuti (`ransome_kuti_01`) |
+
+Faltan las 6 imágenes. Anne Tyler usa `tyler_anne_01` porque `tyler_01` es de Bonnie Tyler. `eugenio_01`: lugar de fallecimiento solo "Philippines".
 
 ### Agregado el 2026-12-16 (subido a GitHub, commit `ab364e8`)
 122 registros nuevos en tres lotes, con todas sus imágenes.
@@ -80,7 +116,7 @@
 ### Criterios de selección vigentes
 - Privilegiar científicas y escritoras por sobre artistas.
 - Evitar mujeres religiosas, espiritistas o relacionadas con la hechicería.
-- Fuentes confiables y reputadas. Si una cita no se puede verificar, `quote_text_*` queda vacío.
+- Fuentes confiables y reputadas. Si no hay cita verificable: `quote_text_en` = "No quote of interest found." y `quote_text_es` = "Ninguna cita de interés encontrada." (2026-12-18: 23 citas agregadas y 201 registros con ese texto; ningún registro queda con cita vacía).
 - Orden por día: 1 VERDADERO + 2 FALSO.
 
 ### Datos sin confirmar (campo vacío)
@@ -432,7 +468,7 @@ En sesión 27 se encontraron ~100 imágenes locales (`images/cards/`) sin subir 
 
 - **Base width:** 393px (iPhone 15 Pro)
 - **Fonts:** Google Fonts — Inter (UI), Gloock (títulos/nombres), Lora (e-card quote/nombre)
-- **Icons:** Phosphor — SIEMPRE `PhosphorIcon(PhosphorIcons.name(style))`, NUNCA `Icon(...)`
+- **Icons:** Phosphor — SIEMPRE `PhosphorIcon(PhosphorIcons.name(style))`, NUNCA `Icon(...)` (paquete `phosphor_icons` desde 1.0.6: `phosphor_flutter` no compila con Flutter 3.44+ porque `IconData` pasó a ser final)
 - **Background scaffolds:** SIEMPRE `Color(0xFFF5F5F5)` / `AppColors.background` — NUNCA blanco
 - **Accent:** `#F70F3D` / `Color(0xFFE1002D)`
 - **State management:** Provider
@@ -443,8 +479,8 @@ En sesión 27 se encontraron ~100 imágenes locales (`images/cards/`) sin subir 
 - **Botones CTA:** SIEMPRE `AppButton` — NUNCA `ElevatedButton` / `OutlinedButton`
 - **Botones CTA posición:** SIEMPRE `bottom: bottomPadding + 16`
 - **Tabs (ej. Biografía/Legado):** SIEMPRE `Material + InkWell`, NUNCA `GestureDetector` solo
-- **Precios IAP:** SIEMPRE desde `storeProduct.priceString` de RevenueCat — NUNCA hardcodeados ni desde CurrencyProvider
-- **Periodicidad IAP:** SIEMPRE desde `storeProduct.subscriptionPeriod` de RevenueCat — NUNCA hardcodeada
+- **Precios IAP:** SIEMPRE desde la tienda (`StorePlan.priceString` = `ProductDetails.price` de `in_app_purchase`) — NUNCA hardcodeados ni desde CurrencyProvider
+- **Periodicidad IAP:** `StorePlan.subscriptionPeriod` (los 3 productos son anuales, `.annual`). Si se agrega un plan no anual, leer el periodo desde la tienda
 - **Pantallas de compra:** SIEMPRE incluir botón "Restaurar compras" Y links Términos/Privacidad — exigido por Apple (Guideline 3.1.2c)
 - **Android vs iOS:** Usar `Platform.isAndroid` para ajustes específicos de plataforma
 - **Términos y Privacidad dentro de la app:** En `legal_content_screen` usar `WebViewWidget` (webview_flutter). En modales y pantallas de compra usar `url_launcher` con `LaunchMode.inAppWebView` — NUNCA `LaunchMode.externalApplication` en contexto de Apple sandbox
@@ -632,7 +668,7 @@ android/app/src/main/kotlin/
 
 ---
 
-## RevenueCat
+## RevenueCat (⚠️ eliminado de la app desde el build 1.0.6; datos históricos)
 - **API Key iOS:** `appl_KDuVwOmljiRmgUegeqjadtfAjRA`
 - **API Key Android:** `goog_chSzVTtDJfNcfIfRHepJqITjste`
 - Entitlement: `pro`, Offering: `default`
@@ -715,8 +751,8 @@ v3.5-android-nav-fix             ✅ build 13 — versión App Store aprobada
 - [ ] Verificar estado actual de prueba cerrada Google Play (última info de sesión 26 indicaba ~21 mayo 2026, no confirmado desde entonces)
 
 ### Media prioridad
-- [ ] Probar las tabs nuevas de "Ver todas", subir JSON + código y publicar un build nuevo
-- [ ] Cargar registros de los días vacíos 10/10 y 10/25
+- [ ] Build 1.0.6 (21): `flutter analyze`, probar teléfono + Duo (todas las posturas) en el simulador de Xcode 27.1, subir capturas del Duo y enviar a revisión
+- [ ] Crear las 6 imágenes de 10/10 y 10/25 y subirlas con el JSON
 - [x] ~~Completar JSON julio → diciembre~~ — resuelto (2026-12-16), salvo 10/10 y 10/25
 - [ ] Revisar caso por caso los 17 `woman_id` con múltiples entradas restantes (no urgente — la mayoría son eventos reales distintos, no duplicados fantasma, pero vale la pena una segunda mirada tipo Anne Frank)
 - [ ] UpdateService: agregar soporte Android (actualmente `if (!Platform.isIOS) return;` bloquea todo el flujo en Android)
@@ -727,4 +763,4 @@ v3.5-android-nav-fix             ✅ build 13 — versión App Store aprobada
 - [ ] Reconstruir historial de builds 15/17/18 (v1.0.1→1.0.4) — no quedaron documentados en sesiones anteriores
 - [ ] Verificación de desarrolladores Android (plazo: septiembre 2026)
 - [ ] Launch image de iOS sigue en placeholder default (warning no bloqueante en cada build, pendiente de reemplazar)
-- [ ] Considerar subir `MinimumOSVersion` de 13.0 a 15.0+ antes de primavera 2027 (fecha límite de Apple para aceptar builds nuevos)
+- [x] ~~Subir el target mínimo a iOS 15.0~~ — hecho en el build 1.0.6 (2026-12-18)

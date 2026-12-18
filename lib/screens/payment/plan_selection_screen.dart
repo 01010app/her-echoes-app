@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/language_provider.dart';
@@ -26,9 +25,9 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
   bool _restoring = false;
   bool _loadingOfferings = true;
 
-  Package? _individualPackage;
-  Package? _trialPackage;
-  Package? _familiarPackage;
+  StorePlan? _individualPackage;
+  StorePlan? _trialPackage;
+  StorePlan? _familiarPackage;
 
   @override
   void initState() {
@@ -38,21 +37,13 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
 
   Future<void> _loadOfferings() async {
     try {
-      final offerings = await Purchases.getOfferings();
-      final current = offerings.current;
-      if (current != null) {
-        setState(() {
-          _individualPackage = current.availablePackages
-              .where((p) => p.identifier == 'individual')
-              .firstOrNull;
-          _trialPackage = current.availablePackages
-              .where((p) => p.identifier == 'trial')
-              .firstOrNull;
-          _familiarPackage = current.availablePackages
-              .where((p) => p.identifier == 'familiar')
-              .firstOrNull;
-        });
-      }
+      final plans = await context.read<SubscriptionProvider>().loadPlans();
+      if (!mounted) return;
+      setState(() {
+        _individualPackage = plans[StorePlanKind.individual];
+        _trialPackage = plans[StorePlanKind.trial];
+        _familiarPackage = plans[StorePlanKind.familiar];
+      });
     } catch (e) {
       debugPrint('loadOfferings error: $e');
     } finally {
@@ -62,35 +53,34 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
 
   String _individualPrice() {
     if (_loadingOfferings) return '...';
-    return _individualPackage?.storeProduct.priceString ?? '—';
+    return _individualPackage?.priceString ?? '—';
   }
 
   String _individualPricePerMonth() {
     if (_loadingOfferings) return '';
-    final product = _individualPackage?.storeProduct;
+    final product = _individualPackage;
     if (product == null) return '';
-    final annual = product.price;
+    final annual = product.rawPrice;
     final monthly = annual / 12;
-    final raw = product.priceString;
-    final symbol = raw.replaceAll(RegExp(r'[\d.,\s]'), '').trim();
+    final symbol = product.currencySymbol;
     return '($symbol${monthly.toStringAsFixed(0)}/mes)';
   }
 
   String _trialPrice() {
     if (_loadingOfferings) return '...';
-    return _trialPackage?.storeProduct.priceString ?? '—';
+    return _trialPackage?.priceString ?? '—';
   }
 
   String _familiarPrice() {
     if (_loadingOfferings) return '...';
-    return _familiarPackage?.storeProduct.priceString ?? '—';
+    return _familiarPackage?.priceString ?? '—';
   }
 
   Future<void> _handlePurchase() async {
     final isEnglish = context.read<LanguageProvider>().isEnglish;
     setState(() => _loading = true);
     try {
-      Package? package;
+      StorePlan? package;
       if (_selected == PlanType.individual) {
         package = _individualPackage;
       } else if (_selected == PlanType.trial) {
@@ -112,20 +102,10 @@ class _PlanSelectionScreenState extends State<PlanSelectionScreen> {
 
       final subProvider =
           Provider.of<SubscriptionProvider>(context, listen: false);
-      final success = await subProvider.purchasePackage(package);
+      final success = await subProvider.purchase(package);
 
       if (success && mounted) {
         Navigator.popUntil(context, (route) => route.isFirst);
-      }
-    } on PurchasesErrorCode catch (e) {
-      if (e == PurchasesErrorCode.purchaseCancelledError) return;
-      if (mounted) {
-        final isEnglish = context.read<LanguageProvider>().isEnglish;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(isEnglish
-              ? 'There was a problem processing your purchase. Please try again.'
-              : 'Hubo un problema al procesar tu compra. Inténtalo nuevamente.'),
-        ));
       }
     } catch (e) {
       if (mounted) {

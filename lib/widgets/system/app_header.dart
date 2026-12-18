@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../core/theme/app_colors.dart';
 
 class AppHeader extends StatelessWidget {
   final bool hasNotification;
   final VoidCallback? onSettingsTap;
+  /// false: oculta el engranaje (iPhone Duo abierto: va junto al menú).
+  final bool showSettings;
 
   const AppHeader({
     super.key,
     required this.hasNotification,
     this.onSettingsTap,
+    this.showSettings = true,
   });
 
   @override
@@ -32,6 +35,7 @@ class AppHeader extends StatelessWidget {
                 fit: BoxFit.contain,
               ),
             ),
+            if (showSettings)
             GestureDetector(
               onTap: onSettingsTap,
               child: Stack(

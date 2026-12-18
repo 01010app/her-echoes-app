@@ -1,3 +1,4 @@
+import '../../core/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -43,6 +44,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
+        settings: AdaptiveLayout.fullWidthRoute,
         builder: (_) => LoginScreen(
           allWomen: widget.allWomen,
           todaysWomen: widget.todaysWomen,
@@ -65,7 +67,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(
+      // Fondo a todo el ancho; contenido con ancho de teléfono centrado.
+      body: Center(
+       child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: AdaptiveLayout.contentMaxWidthOf(context)),
+        child: Column(
         children: [
           SizedBox(height: topPadding),
           Expanded(
@@ -108,6 +114,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           SizedBox(height: bottomPadding + 16),
         ],
+        ),
+       ),
       ),
     );
   }

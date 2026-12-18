@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -16,7 +16,10 @@ final FlutterLocalNotificationsPlugin _notificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
+  /// true: dentro del panel de Configuración (iPhone Duo), sin barra propia.
+  final bool embedded;
+
+  const NotificationsScreen({super.key, this.embedded = false});
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -146,6 +149,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
+          if (!widget.embedded) ...[
           Container(height: topPadding, color: Colors.white),
           Container(
             height: 48,
@@ -191,6 +195,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           ),
           const SizedBox(height: 24),
+          ],
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16),

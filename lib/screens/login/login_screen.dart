@@ -1,3 +1,4 @@
+import '../../core/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -67,6 +68,7 @@ class _LoginScreenState extends State<LoginScreen>
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
+        settings: AdaptiveLayout.fullWidthRoute,
         builder: (_) => HomeScreen(
           allWomen: widget.allWomen,
           todaysWomen: widget.todaysWomen,
@@ -176,7 +178,12 @@ class _LoginScreenState extends State<LoginScreen>
             left: 16,
             right: 16,
             bottom: bottomPadding + 24,
-            child: Column(
+            // Fondo a todo el ancho; botones con ancho de teléfono centrado.
+            child: Center(
+             child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxWidth: AdaptiveLayout.contentMaxWidthOf(context) - 32),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (isIOS) ...[
@@ -298,6 +305,8 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
               ],
+            ),
+             ),
             ),
           ),
         ],

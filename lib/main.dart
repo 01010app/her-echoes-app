@@ -1,3 +1,4 @@
+import 'core/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
@@ -5,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'core/language_provider.dart';
@@ -21,14 +21,12 @@ import 'core/currency_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
-  await _initRevenueCat();
 
-  // FIX: sin esto, la app solo se enteraba de compras/canjes de offer codes
-  // al llamar checkStatus() manualmente (ej. "Restaurar compras"). El listener
-  // hace que cualquier cambio de RevenueCat (compra, renovación, canje de
-  // código promocional) desbloquee el contenido PRO en tiempo real.
+  // Compras directas con App Store / Google Play (sin RevenueCat desde 1.0.6).
+  // El listener desbloquea PRO en tiempo real ante compras, renovaciones y
+  // canjes de códigos; checkStatus() lee las suscripciones activas.
   final subscriptionProvider = SubscriptionProvider();
-  subscriptionProvider.startListening();
+  await subscriptionProvider.startListening();
   await subscriptionProvider.checkStatus();
 
   runApp(
@@ -42,19 +40,6 @@ void main() async {
       child: const MyApp(),
     ),
   );
-}
-
-Future<void> _initRevenueCat() async {
-  await Purchases.setLogLevel(LogLevel.debug);
-  PurchasesConfiguration config;
-  if (Platform.isIOS) {
-    config = PurchasesConfiguration('appl_KDuVwOmljiRmgUegeqjadtfAjRA');
-  } else if (Platform.isAndroid) {
-    config = PurchasesConfiguration('goog_chSzVTtDJfNcfIfRHepJqITjste');
-  } else {
-    return;
-  }
-  await Purchases.configure(config);
 }
 
 class MyApp extends StatefulWidget {
@@ -215,6 +200,14 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+        // iPhone Duo / pantallas anchas: ver lib/core/adaptive_layout.dart
+        // Mantiene las transiciones por defecto de cada plataforma.
+        pageTransitionsTheme: PageTransitionsTheme(
+          builders: {
+            for (final e in const PageTransitionsTheme().builders.entries)
+              e.key: AdaptivePageTransitionsBuilder(e.value),
+          },
+        ),
       ),
       home: FutureBuilder<Map<String, bool>>(
         // FIX sesión 28: antes solo se leía 'onboarding_done', así que

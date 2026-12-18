@@ -1,5 +1,7 @@
+import '../../core/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:vertical_card_pager/vertical_card_pager.dart';
 import 'package:provider/provider.dart';
 
@@ -17,11 +19,16 @@ class ShowAllScreen extends StatefulWidget {
   final List<Map<String, dynamic>> wildcards;
   final Set<String> todaysFreeIds;
 
+  /// iPhone Duo abierto: filtros en columna a la izquierda y tarjetas a la
+  /// derecha, a todo el alto.
+  final bool wide;
+
   const ShowAllScreen({
     super.key,
     required this.allWomen,
     required this.todaysFreeIds,
     this.wildcards = const [],
+    this.wide = false,
   });
 
   @override
@@ -192,22 +199,7 @@ class _ShowAllScreenState extends State<ShowAllScreen> {
       );
     });
 
-    return Container(
-      color: const Color(0xFFF5F5F5),
-      child: Column(
-        children: [
-          // 8px de separación desde la línea del header
-          const SizedBox(height: 8),
-          FilterChipsBar(
-            filters: filters,
-            filterLabelBuilder: (f) => _filterLabel(f, isEnglish),
-            selected: _selectedFilter,
-            onSelected: _onFilterSelected,
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 0),
-              child: VerticalCardPager(
+    final pager = VerticalCardPager(
                 // key fuerza reconstrucción del pager al cambiar de filtro,
                 // reseteando el scroll/focus al primer resultado
                 key: ValueKey(_selectedFilter),
@@ -234,15 +226,130 @@ class _ShowAllScreenState extends State<ShowAllScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
+                        settings: AdaptiveLayout.fullWidthRoute,
                         builder: (_) => CardDetailScreen(woman: woman),
                       ),
                     );
                   }
                 },
+              );
+
+    if (widget.wide) {
+      final padding = MediaQuery.paddingOf(context);
+      return Container(
+        color: const Color(0xFFF5F5F5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 232,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 60),
+                  SizedBox(
+                    width: 92,
+                    height: 30,
+                    child: SvgPicture.asset(
+                      'assets/images/system/logo.svg',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: _VerticalFilters(
+                        filters: filters,
+                        labelBuilder: (f) => _filterLabel(f, isEnglish),
+                        selected: _selectedFilter,
+                        onSelected: _onFilterSelected,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: padding.bottom + 24),
+                ],
               ),
+            ),
+            const SizedBox(width: 24),
+            // Tarjetas a todo el alto.
+            Expanded(child: pager),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      color: const Color(0xFFF5F5F5),
+      child: Column(
+        children: [
+          // 8px de separación desde la línea del header
+          const SizedBox(height: 8),
+          FilterChipsBar(
+            filters: filters,
+            filterLabelBuilder: (f) => _filterLabel(f, isEnglish),
+            selected: _selectedFilter,
+            onSelected: _onFilterSelected,
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 0),
+              child: pager,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Filtros en columna (iPhone Duo abierto). Mismo estilo que FilterChipsBar.
+class _VerticalFilters extends StatelessWidget {
+  final List<String> filters;
+  final String Function(String) labelBuilder;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  const _VerticalFilters({
+    required this.filters,
+    required this.labelBuilder,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE9E9E9),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: filters.map((f) {
+          final active = f == selected;
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onSelected(f),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+              decoration: BoxDecoration(
+                color: active ? const Color(0xFFF70F3D) : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                labelBuilder(f),
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  height: 14 / 12,
+                  letterSpacing: 0.12,
+                  fontWeight: FontWeight.w600,
+                  color: active ? Colors.white : const Color(0xFF6B6B6B),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

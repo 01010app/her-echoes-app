@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -8,6 +8,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/language_provider.dart';
 import '../../core/subscription_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/adaptive_layout.dart';
+import '../../widgets/navigation/floating_tab_bar.dart';
 import '../../widgets/settings/settings_section_title.dart';
 import '../../widgets/settings/settings_list_container.dart';
 import '../../widgets/settings/settings_list_item.dart';
@@ -29,6 +31,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _userName = '';
   String _versionLabel = '';
   static const bool _hasNewTerms = false;
+  // Ítem abierto en el panel derecho (iPhone Duo abierto).
+  String _selected = 'preferences';
+  // Navegación dentro del panel derecho (2º nivel, ej. Preferencias › Idioma).
+  // Un Navigator por sección: al cambiar de sección se arma uno nuevo.
+  final Map<String, GlobalKey<NavigatorState>> _paneNavKeys = {};
+  GlobalKey<NavigatorState> get _paneNav =>
+      _paneNavKeys.putIfAbsent(_selected, () => GlobalKey<NavigatorState>());
+  late final _PaneObserver _paneObserver = _PaneObserver(_onPaneChanged);
+  String? _paneSubtitle;
+
+  void _onPaneChanged(String? name) {
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _paneSubtitle = name);
+    });
+  }
 
   @override
   void initState() {
@@ -115,56 +133,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final topPadding    = MediaQuery.of(context).padding.top;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final isEnglish     = context.watch<LanguageProvider>().isEnglish;
+  // ─── Lista (teléfono y panel izquierdo del iPhone Duo) ──────────────────
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          Container(height: topPadding, color: Colors.white),
-          Container(
-            height: 48,
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: 44, height: 44,
-                    decoration: BoxDecoration(
-                        color: AppColors.background, shape: BoxShape.circle),
-                    child: Center(
-                      child: PhosphorIcon(
-                          PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold),
-                          size: 20, color: AppColors.accent),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      isEnglish ? "Settings" : "Configuración",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                          fontSize: 18, fontWeight: FontWeight.w600,
-                          height: 1.5, letterSpacing: -0.5,
-                          color: const Color(0xFF404040)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 44),
-              ],
-            ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
+  Widget _buildList(BuildContext context, bool isEnglish, double bottomPadding,
+      {bool wide = false}) {
+    return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,8 +187,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SettingsListItem(
                         icon: PhosphorIcons.slidersHorizontal,
                         label: isEnglish ? "Preferences" : "Preferencias",
-                        onTap: () => Navigator.push(context,
-                            MaterialPageRoute(builder: (_) => const PreferencesScreen())),
+                        selected: wide && _selected == 'preferences',
+                        onTap: () => _open('preferences', const PreferencesScreen()),
                       ),
                     ],
                   ),
@@ -230,8 +203,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SettingsListItem(
                         icon: PhosphorIcons.heart,
                         label: isEnglish ? "About Us" : "Acerca de Nosotros",
-                        onTap: () => Navigator.push(context,
-                            MaterialPageRoute(builder: (_) => const AboutScreen())),
+                        selected: wide && _selected == 'about',
+                        onTap: () => _open('about', const AboutScreen()),
                       ),
                     ],
                   ),
@@ -246,22 +219,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SettingsListItem(
                         icon: PhosphorIcons.shieldCheck,
                         label: isEnglish ? "Privacy Policy" : "Política de Privacidad",
-                        onTap: () => Navigator.push(context,
-                            MaterialPageRoute(
-                                builder: (_) => LegalContentScreen(
-                                    contentKey: "privacy",
-                                    language: isEnglish ? "en" : "es"))),
+                        selected: wide && _selected == 'privacy',
+                        onTap: () => _open('privacy', LegalContentScreen(
+                            contentKey: "privacy",
+                            language: isEnglish ? "en" : "es")),
                       ),
                       const SettingsDivider(),
                       SettingsListItem(
                         icon: PhosphorIcons.fileText,
                         label: isEnglish ? "Terms & Conditions" : "Términos y Condiciones",
                         hasNotification: _hasNewTerms,
-                        onTap: () => Navigator.push(context,
-                            MaterialPageRoute(
-                                builder: (_) => LegalContentScreen(
-                                    contentKey: "terms",
-                                    language: isEnglish ? "en" : "es"))),
+                        selected: wide && _selected == 'terms',
+                        onTap: () => _open('terms', LegalContentScreen(
+                            contentKey: "terms",
+                            language: isEnglish ? "en" : "es")),
                       ),
                     ],
                   ),
@@ -276,8 +247,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SettingsListItem(
                         icon: PhosphorIcons.file,
                         label: isEnglish ? "My Subscription" : "Mi Suscripción",
-                        onTap: () => Navigator.push(context,
-                            MaterialPageRoute(builder: (_) => const PlanDetailScreen())),
+                        selected: wide && _selected == 'plan',
+                        onTap: () => _open('plan', const PlanDetailScreen()),
                       ),
                     ],
                   ),
@@ -308,10 +279,266 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SizedBox(height: bottomPadding + 24),
                 ],
               ),
+            );
+  }
+
+  /// Teléfono: abre la pantalla. iPhone Duo abierto: la muestra en el panel.
+  void _open(String key, Widget screen) {
+    if (AdaptiveLayout.isWide(context)) {
+      setState(() {
+        _selected = key;
+        _paneSubtitle = null;
+      });
+    } else {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    }
+  }
+
+  // ─── iPhone Duo abierto: lista | detalle | menú vertical ────────────────
+
+  Widget _paneFor(String key, bool isEnglish) {
+    final lang = isEnglish ? "en" : "es";
+    switch (key) {
+      case 'about':
+        return const AboutScreen(embedded: true);
+      case 'privacy':
+        return LegalContentScreen(contentKey: "privacy", language: lang, embedded: true);
+      case 'terms':
+        return LegalContentScreen(contentKey: "terms", language: lang, embedded: true);
+      case 'plan':
+        return const PlanDetailScreen(embedded: true);
+      case 'preferences':
+      default:
+        return const PreferencesScreen(embedded: true);
+    }
+  }
+
+  String _labelFor(String key, bool isEnglish) {
+    switch (key) {
+      case 'about':
+        return isEnglish ? "About Us" : "Acerca de Nosotros";
+      case 'privacy':
+        return isEnglish ? "Privacy Policy" : "Política de Privacidad";
+      case 'terms':
+        return isEnglish ? "Terms & Conditions" : "Términos y Condiciones";
+      case 'plan':
+        return isEnglish ? "My Subscription" : "Mi Suscripción";
+      case 'preferences':
+      default:
+        return isEnglish ? "Preferences" : "Preferencias";
+    }
+  }
+
+  Widget _buildWide(BuildContext context, bool isEnglish, double topPadding,
+      double bottomPadding) {
+    final top = topPadding > 24 ? topPadding : 24.0;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Lista
+          SizedBox(
+            width: 360,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: top + 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    isEnglish ? "Settings" : "Configuración",
+                    style: GoogleFonts.inter(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                      letterSpacing: -0.5,
+                      color: AppColors.accent,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: _buildList(context, isEnglish, bottomPadding, wide: true),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Detalle
+          Expanded(
+            child: Column(
+              children: [
+                SizedBox(height: top + 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        // Vuelve un nivel dentro del panel; si no hay, cierra.
+                        onTap: () {
+                          final pane = _paneNav.currentState;
+                          if (pane != null && pane.canPop()) {
+                            pane.pop();
+                          } else {
+                            Navigator.pop(context);
+                          }
+                        },
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                              color: Colors.white, shape: BoxShape.circle),
+                          child: Center(
+                            child: PhosphorIcon(
+                                PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold),
+                                size: 20,
+                                color: AppColors.accent),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              isEnglish ? "Settings" : "Configuración",
+                              style: GoogleFonts.inter(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                  letterSpacing: -0.5,
+                                  color: const Color(0xFF404040)),
+                            ),
+                            Text(
+                              _paneSubtitle != null
+                                  ? '${_labelFor(_selected, isEnglish)} › $_paneSubtitle'
+                                  : _labelFor(_selected, isEnglish),
+                              style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  height: 1.4,
+                                  color: const Color(0xFF787575)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 44),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Navigator(
+                    key: _paneNav,
+                    observers: [_paneObserver],
+                    onGenerateRoute: (_) => PageRouteBuilder(
+                      pageBuilder: (_, __, ___) => KeyedSubtree(
+                        key: ValueKey(_selected),
+                        child: _paneFor(_selected, isEnglish),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Menú vertical
+          SizedBox(
+            width: 116,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 24),
+                child: VerticalTabBar(
+                  currentIndex: HomeTabs.index.value,
+                  onTabSelected: (index) {
+                    HomeTabs.index.value = index;
+                    Navigator.of(context).popUntil((r) => r.isFirst);
+                  },
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding    = MediaQuery.of(context).padding.top;
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final isEnglish     = context.watch<LanguageProvider>().isEnglish;
+
+    if (AdaptiveLayout.isWide(context)) {
+      return _buildWide(context, isEnglish, topPadding, bottomPadding);
+    }
+
+    return PhoneFrame(
+     child: Scaffold(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          Container(height: topPadding, color: Colors.white),
+          Container(
+            height: 48,
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    width: 44, height: 44,
+                    decoration: BoxDecoration(
+                        color: AppColors.background, shape: BoxShape.circle),
+                    child: Center(
+                      child: PhosphorIcon(
+                          PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold),
+                          size: 20, color: AppColors.accent),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      isEnglish ? "Settings" : "Configuración",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                          fontSize: 18, fontWeight: FontWeight.w600,
+                          height: 1.5, letterSpacing: -0.5,
+                          color: const Color(0xFF404040)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 44),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _buildList(context, isEnglish, bottomPadding),
+          ),
+        ],
+      ),
+    ),
+    );
+  }
+}
+
+/// Avisa el nombre de la ruta visible en el panel derecho de Configuración.
+class _PaneObserver extends NavigatorObserver {
+  final void Function(String? name) onChanged;
+  _PaneObserver(this.onChanged);
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      onChanged(route.isFirst ? null : route.settings.name);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      onChanged(previousRoute == null || previousRoute.isFirst
+          ? null
+          : previousRoute.settings.name);
 }

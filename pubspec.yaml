@@ -2,7 +2,7 @@ name: herechoes
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.5+20
+version: 1.0.6+21
 
 environment:
   sdk: ^3.11.1
@@ -13,7 +13,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   google_fonts: ^6.2.1
-  phosphor_flutter: ^2.0.1
+  phosphor_icons: ^3.0.1  # fork mantenido de phosphor_flutter (compatible con IconData final, Flutter 3.44+)
   superellipse_shape: ^0.2.0
   flutter_svg: ^2.0.7
   vertical_card_pager: ^1.6.3
@@ -26,7 +26,9 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   timezone: ^0.9.4
   url_launcher: ^6.3.1
-  purchases_flutter: ^9.14.0
+  in_app_purchase: ^3.3.1
+  in_app_purchase_android: ^0.5.0
+  in_app_purchase_storekit: ^0.4.0
   sign_in_with_apple: ^7.0.1
   firebase_core: ^4.5.0
   google_sign_in: ^6.2.1

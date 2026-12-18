@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/language_provider.dart';
@@ -10,7 +10,10 @@ import '../../widgets/settings/settings_divider.dart';
 import '../../widgets/settings/settings_section_title.dart';
 
 class LanguageScreen extends StatelessWidget {
-  const LanguageScreen({super.key});
+  /// true: dentro del panel de Configuración (iPhone Duo), sin barra propia.
+  final bool embedded;
+
+  const LanguageScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +25,7 @@ class LanguageScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
+          if (!embedded) ...[
           Container(height: topPadding, color: Colors.white),
           Container(
             height: 48,
@@ -59,6 +63,7 @@ class LanguageScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
+          ],
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16),

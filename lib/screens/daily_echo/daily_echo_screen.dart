@@ -1,3 +1,4 @@
+import '../../core/adaptive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -200,6 +201,7 @@ class _DailyEchoScreenState extends State<DailyEchoScreen>
                         _showUpsell(context);
                       } else {
                         Navigator.push(context, MaterialPageRoute(
+                          settings: AdaptiveLayout.fullWidthRoute,
                           builder: (_) => CardDetailScreen(woman: woman),
                         ));
                       }

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/language_provider.dart';
@@ -10,7 +9,11 @@ import '../../core/subscription_provider.dart';
 import '../../core/theme/app_colors.dart';
 
 class PlanDetailScreen extends StatelessWidget {
-  const PlanDetailScreen({super.key});
+  /// true: se muestra dentro del panel de Configuración (iPhone Duo),
+  /// sin la barra superior propia.
+  final bool embedded;
+
+  const PlanDetailScreen({super.key, this.embedded = false});
 
   Future<void> _openAppleSubscriptions(BuildContext context) async {
     final uri = Uri.parse('https://apps.apple.com/account/subscriptions');
@@ -19,10 +22,9 @@ class PlanDetailScreen extends StatelessWidget {
     }
   }
 
-  String _periodLabel(Package? package, bool isEnglish) {
+  String _periodLabel(StorePlan? package, bool isEnglish) {
     if (package == null) return isEnglish ? 'Annual' : 'Anual';
-    final period = package.storeProduct.subscriptionPeriod;
-    if (period == null) return isEnglish ? 'Annual' : 'Anual';
+    final period = package.subscriptionPeriod;
     if (period.contains('Y') || period.contains('y')) {
       return isEnglish ? 'Annual' : 'Anual';
     }
@@ -42,18 +44,19 @@ class PlanDetailScreen extends StatelessWidget {
     final sub        = context.watch<SubscriptionProvider>();
     final isPro      = sub.isPro;
 
-    final activePackage = sub.activePackage;
-    final planName      = activePackage?.storeProduct.title
+    final activePackage = sub.activePlan;
+    final planName      = activePackage?.title
         ?? (isPro
             ? (isEnglish ? 'Pro Plan' : 'Plan Pro')
             : (isEnglish ? 'No active plan' : 'Sin plan activo'));
-    final planPrice  = activePackage?.storeProduct.priceString ?? '—';
+    final planPrice  = activePackage?.priceString ?? '—';
     final planPeriod = _periodLabel(activePackage, isEnglish);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
         children: [
+          if (!embedded) ...[
           Container(height: topPadding, color: Colors.white),
           Container(
             height: 48,
@@ -90,6 +93,7 @@ class PlanDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          ],
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),

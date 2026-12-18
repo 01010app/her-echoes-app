@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/language_provider.dart';
 import '../../core/theme/app_colors.dart';
 
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
+  /// true: se muestra dentro del panel de Configuración (iPhone Duo),
+  /// sin la barra superior propia.
+  final bool embedded;
+
+  const AboutScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +23,7 @@ class AboutScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
+          if (!embedded) ...[
           Container(height: topPadding, color: Colors.white),
           Container(
             height: 48,
@@ -61,6 +66,7 @@ class AboutScreen extends StatelessWidget {
               ],
             ),
           ),
+          ],
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20),

@@ -1,10 +1,11 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -13,6 +14,8 @@ import '../../core/language_provider.dart';
 import '../../core/subscription_provider.dart';
 import '../../core/favorites_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/adaptive_layout.dart';
+import '../../widgets/navigation/floating_tab_bar.dart';
 import '../../widgets/modals/upsell_modal_free.dart';
 import '../../widgets/system/app_button.dart';
 
@@ -214,6 +217,9 @@ class CardDetailScreen extends StatefulWidget {
 class _CardDetailScreenState extends State<CardDetailScreen> {
   int _selectedTab = 0;
   final ScrollController _scrollController = ScrollController();
+  final ScrollController _wideScrollController = ScrollController();
+  bool _sourcesOpen = false;
+  bool _reportOpen = false;
   double _imageHeight = 520;
   final GlobalKey _menuKey = GlobalKey();
   OverlayEntry? _menuOverlay;
@@ -234,6 +240,7 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   void dispose() {
     _closeMenu();
     _scrollController.dispose();
+    _wideScrollController.dispose();
     super.dispose();
   }
 
@@ -852,8 +859,11 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final w = widget.woman;
+    if (AdaptiveLayout.isWide(context)) return _buildWide(w);
 
-    return Scaffold(
+    return PhoneFrame(
+     background: Colors.white,
+     child: Scaffold(
       backgroundColor: Colors.white,
       body: Column(
         children: [
@@ -875,7 +885,347 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
           ),
         ],
       ),
+    ),
     );
+  }
+
+  // ─── iPhone Duo / pantalla ancha ─────────────────────────────────────────
+  // Diseño Figma "iPhone Duo" (nodo 822:1618): foto a la izquierda, contenido
+  // de 393 pt al centro con botones fijos abajo, menú vertical a la derecha.
+
+  double get _wideTop => math.max(MediaQuery.paddingOf(context).top, 24.0) + 16;
+
+  Widget _buildWide(Map<String, dynamic> w) {
+    final padding = MediaQuery.paddingOf(context);
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final imageWidth =
+              (constraints.maxWidth * 393 / 951).clamp(340.0, 520.0);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: imageWidth, child: _buildWideHero(w)),
+              const SizedBox(width: 49),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 393),
+                    child: Column(
+                      children: [
+                        SizedBox(height: _wideTop),
+                        _buildTabs(wide: true),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            controller: _wideScrollController,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _selectedTab == 0
+                                    ? _buildBiography(w)
+                                    : _buildLegacy(w),
+                                _buildSourcesAndReport(w),
+                              ],
+                            ),
+                          ),
+                        ),
+                        // Fijos: no cambian al pasar de Biografía a Legado.
+                        _buildBottomActions(context),
+                        SizedBox(height: math.max(padding.bottom, 24.0)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // Columna derecha de 116 pt (menú vertical). En el Duo la barra de
+              // estado va arriba a la derecha (safe area derecha): el menú queda
+              // centrado bajo ella y el botón ⋮ a su izquierda, sin restar ancho
+              // a la columna de contenido.
+              SizedBox(
+                width: 116,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      top: _wideTop - 2,
+                      right: padding.right > 0 ? padding.right + 8 : 44,
+                      child: _wideCircleButton(
+                        key: _menuKey,
+                        icon: PhosphorIcons.dotsThreeVertical(PhosphorIconsStyle.bold),
+                        background: const Color(0xFFF2F2F7),
+                        onTap: _showMenu,
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: 24,
+                      child: Center(
+                        child: VerticalTabBar(
+                          currentIndex: HomeTabs.index.value,
+                          onTabSelected: (index) {
+                            HomeTabs.index.value = index;
+                            Navigator.of(context).popUntil((r) => r.isFirst);
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildWideHero(Map<String, dynamic> w) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.horizontal(right: Radius.circular(32)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            imageUrl,
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+            errorBuilder: (_, __, ___) => Image.network(
+              'https://raw.githubusercontent.com/01010app/her-echoes-app/main/images/cards/not_found.webp',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              height: 220,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color.fromRGBO(0, 0, 0, 0.6)],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 24,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [
+                    isEnglish ? w['pro-tag01_en'] : w['pro-tag01_es'],
+                    isEnglish ? w['pro-tag02_en'] : w['pro-tag02_es'],
+                  ].where((t) => (t ?? '').toString().isNotEmpty).join(' • '),
+                  style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  (w['full_name'] ?? '') as String,
+                  style: GoogleFonts.gloock(
+                    color: Colors.white,
+                    fontSize: 34,
+                    height: 1.2,
+                    letterSpacing: -0.34,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: _wideTop + 2,
+            left: 24,
+            child: _wideCircleButton(
+              icon: PhosphorIcons.arrowLeft(PhosphorIconsStyle.bold),
+              background: Colors.white,
+              onTap: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _wideCircleButton({
+    Key? key,
+    required IconData icon,
+    required Color background,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: background,
+          shape: BoxShape.circle,
+          boxShadow: background == Colors.white
+              ? [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 8)]
+              : null,
+        ),
+        child: Icon(icon, size: 20, color: AppColors.accent),
+      ),
+    );
+  }
+
+  Widget _buildSourcesAndReport(Map<String, dynamic> w) {
+    final sources = ['source_01', 'source_02', 'source_03', 'source_04', 'source_05']
+        .map((k) => (w[k] ?? '').toString().trim())
+        .where((s) => s.startsWith('http'))
+        .toList();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (sources.isNotEmpty) ...[
+            _expandableLink(
+              isEnglish ? 'Sources' : 'Fuente',
+              _sourcesOpen,
+              () => setState(() => _sourcesOpen = !_sourcesOpen),
+            ),
+            if (_sourcesOpen) ...sources.map(_sourceRow),
+            const SizedBox(height: 16),
+          ],
+          _expandableLink(
+            isEnglish ? 'Report' : 'Reportar',
+            _reportOpen,
+            () => setState(() => _reportOpen = !_reportOpen),
+          ),
+          if (_reportOpen)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isEnglish
+                        ? 'Incorrect info, copyright, deceased?'
+                        : '¿Info incorrecta, copyright, fallecida?',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      height: 1.4,
+                      color: const Color(0xFF555555),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: _reportIssue,
+                    child: Text(
+                      isEnglish ? 'Write to HerEchoes' : 'Escribir a HerEchoes',
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                        color: const Color(0xFFE1002D),
+                        decoration: TextDecoration.underline,
+                        decorationColor: const Color(0xFFE1002D),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _expandableLink(String label, bool open, VoidCallback onTap) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                height: 16 / 13,
+                color: const Color(0xFFE1002D),
+              ),
+            ),
+            const SizedBox(width: 4),
+            AnimatedRotation(
+              turns: open ? 0.5 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                PhosphorIcons.caretDown(PhosphorIconsStyle.bold),
+                size: 16,
+                color: const Color(0xFFE1002D),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sourceRow(String url) {
+    final host = (Uri.tryParse(url)?.host ?? url).replaceFirst('www.', '');
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.inAppBrowserView),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Icon(
+              PhosphorIcons.arrowSquareOut(PhosphorIconsStyle.regular),
+              size: 14,
+              color: const Color(0xFFAB5666),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                host.isEmpty ? url : host,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: const Color(0xFF555555),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reportIssue() async {
+    final name = (widget.woman['full_name'] ?? '').toString();
+    final id = (widget.woman['woman_id'] ?? '').toString();
+    final uri = Uri(
+      scheme: 'mailto',
+      path: 'herechoes.info@callmehector.cl',
+      query: Uri.encodeFull(
+        isEnglish
+            ? 'subject=Report issue: $name&body=Woman ID: $id\n\nDescribe the issue:\n'
+            : 'subject=Reportar problema: $name&body=ID: $id\n\nDescribe el problema:\n',
+      ),
+    );
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Widget _buildHero(Map<String, dynamic> w) {
@@ -1016,8 +1366,9 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
     );
   }
 
-  Widget _buildTabs() {
-    final isCollapsed = _imageHeight <= 320;
+  Widget _buildTabs({bool wide = false}) {
+    // En el iPhone Duo abierto las tabs nunca se colapsan (la foto no se achica).
+    final isCollapsed = !wide && _imageHeight <= 320;
     return Container(
       height: 45,
       margin: EdgeInsets.only(
@@ -1089,13 +1440,18 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   }
 
   Widget _buildEventBlock(Map<String, dynamic> w) {
+    // Fecha del hecho: mes/día de event_date (MM/DD) + año de past_date.
+    // Antes usaba la fecha de hoy y el año actual ("dic 18, 2026, 1922").
     final now = DateTime.now();
     final months = isEnglish
         ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
         : ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-    final dateStr = "${months[now.month - 1]} ${now.day}, ${now.year}";
+    final parts = (w['event_date'] ?? '').toString().split('/');
+    final month = parts.length == 2 ? (int.tryParse(parts[0]) ?? now.month) : now.month;
+    final day = parts.length == 2 ? (int.tryParse(parts[1]) ?? now.day) : now.day;
     final pastDate = w['past_date']?.toString() ?? '';
-    final label = isEnglish ? "On $dateStr, $pastDate" : "En $dateStr, $pastDate";
+    final dateStr = "${months[(month - 1).clamp(0, 11)]} $day, $pastDate";
+    final label = isEnglish ? "On $dateStr" : "El $day de ${months[(month - 1).clamp(0, 11)]} de $pastDate";
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -1176,13 +1532,21 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
           ),
         ),
         if (place.isNotEmpty)
-          Text(
-            place,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w400,
-              height: 1.4,
-              color: const Color(0xFF555555),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                place,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w400,
+                  height: 1.4,
+                  color: const Color(0xFF555555),
+                ),
+              ),
             ),
           ),
       ],

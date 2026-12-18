@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 
 class SettingsListItem extends StatefulWidget {
-  final PhosphorIconData Function([PhosphorIconsStyle])? icon;
+  final IconData Function([PhosphorIconsStyle])? icon;
   final String label;
   final String? description;
   final bool showChevron;
   final bool isError;
   final bool hasNotification;
+  /// Ítem abierto en el panel derecho (Configuración en iPhone Duo).
+  final bool selected;
   final VoidCallback? onTap;
 
   const SettingsListItem({
@@ -19,6 +21,7 @@ class SettingsListItem extends StatefulWidget {
     this.showChevron = true,
     this.isError = false,
     this.hasNotification = false,
+    this.selected = false,
     this.onTap,
   });
 
@@ -31,8 +34,11 @@ class _SettingsListItemState extends State<SettingsListItem> {
 
   @override
   Widget build(BuildContext context) {
-    final labelColor =
-        widget.isError ? const Color(0xFFE20000) : const Color(0xFF434343);
+    final labelColor = widget.isError
+        ? const Color(0xFFE20000)
+        : widget.selected
+            ? const Color(0xFFE1002D)
+            : const Color(0xFF434343);
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -57,7 +63,9 @@ class _SettingsListItemState extends State<SettingsListItem> {
               PhosphorIcon(
                 widget.icon!(PhosphorIconsStyle.bold),
                 size: 24,
-                color: const Color(0xFF949494),
+                color: widget.selected
+                    ? const Color(0xFFE1002D)
+                    : const Color(0xFF949494),
               ),
               const SizedBox(width: 8),
             ],

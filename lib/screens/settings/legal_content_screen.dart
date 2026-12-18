@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/language_provider.dart';
@@ -209,10 +209,15 @@ class LegalContentScreen extends StatelessWidget {
   final String contentKey; // 'privacy' | 'terms'
   final String language;   // 'en' | 'es'
 
+  /// true: se muestra dentro del panel de Configuración (iPhone Duo),
+  /// sin la barra superior propia.
+  final bool embedded;
+
   const LegalContentScreen({
     super.key,
     required this.contentKey,
     required this.language,
+    this.embedded = false,
   });
 
   @override
@@ -231,6 +236,7 @@ class LegalContentScreen extends StatelessWidget {
       body: Column(
         children: [
           // ── Header ──
+          if (!embedded) ...[
           Container(height: topPadding, color: Colors.white),
           Container(
             height: 48,
@@ -275,6 +281,7 @@ class LegalContentScreen extends StatelessWidget {
           ),
 
           // ── Content ──
+          ],
           Expanded(
             child: ListView(
               padding: EdgeInsets.fromLTRB(24, 32, 24, bottomPadding + 48),

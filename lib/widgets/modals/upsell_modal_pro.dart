@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../../core/language_provider.dart';
 import '../../core/subscription_provider.dart';
@@ -26,7 +25,7 @@ class _UpsellModalProState extends State<UpsellModalPro> {
   bool _remindMe = true;
   bool _loadingOfferings = true;
   bool _restoring = false;
-  Package? _pkgFamiliar;
+  StorePlan? _pkgFamiliar;
 
   @override
   void initState() {
@@ -36,14 +35,9 @@ class _UpsellModalProState extends State<UpsellModalPro> {
 
   Future<void> _loadOfferings() async {
     try {
-      final offerings = await Purchases.getOfferings();
-      final current = offerings.current;
-      if (current != null) {
-        setState(() {
-          _pkgFamiliar = current.availablePackages
-              .where((p) => p.identifier == 'familiar')
-              .firstOrNull;
-        });
+      final plans = await context.read<SubscriptionProvider>().loadPlans();
+      if (mounted) {
+        setState(() => _pkgFamiliar = plans[StorePlanKind.familiar]);
       }
     } catch (e) {
       debugPrint('UpsellModalPro _loadOfferings error: $e');
@@ -97,7 +91,7 @@ class _UpsellModalProState extends State<UpsellModalPro> {
   Widget build(BuildContext context) {
     final isEnglish = context.watch<LanguageProvider>().isEnglish;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final familiarPrice = _pkgFamiliar?.storeProduct.priceString ?? '—';
+    final familiarPrice = _pkgFamiliar?.priceString ?? '—';
 
     return Container(
       width: double.infinity,

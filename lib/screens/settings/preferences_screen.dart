@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/language_provider.dart';
@@ -11,7 +11,11 @@ import 'notifications_screen.dart';
 import 'language_screen.dart';
 
 class PreferencesScreen extends StatelessWidget {
-  const PreferencesScreen({super.key});
+  /// true: se muestra dentro del panel de Configuración (iPhone Duo),
+  /// sin la barra superior propia.
+  final bool embedded;
+
+  const PreferencesScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +26,7 @@ class PreferencesScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
+          if (!embedded) ...[
           Container(height: topPadding, color: Colors.white),
           Container(
             height: 48,
@@ -67,6 +72,7 @@ class PreferencesScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
+          ],
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -77,7 +83,10 @@ class PreferencesScreen extends StatelessWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const NotificationsScreen(),
+                        // El nombre se muestra como subtítulo del panel (iPhone Duo).
+                        settings: RouteSettings(
+                            name: isEnglish ? "Notifications" : "Notificaciones"),
+                        builder: (_) => NotificationsScreen(embedded: embedded),
                       ),
                     ),
                   ),
@@ -87,7 +96,10 @@ class PreferencesScreen extends StatelessWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const LanguageScreen(),
+                        // El nombre se muestra como subtítulo del panel (iPhone Duo).
+                        settings: RouteSettings(
+                            name: isEnglish ? "Language" : "Idioma"),
+                        builder: (_) => LanguageScreen(embedded: embedded),
                       ),
                     ),
                   ),

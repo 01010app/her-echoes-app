@@ -1,3 +1,4 @@
+import '../../core/adaptive_layout.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -21,7 +22,7 @@ import '../favorites/favorites_screen.dart';
 import '../settings/settings_screen.dart';
 import '../../services/update_service.dart';
 
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 
 class HomeScreen extends StatefulWidget {
   final List<Map<String, dynamic>> suggestions;
@@ -44,7 +45,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int currentIndex = 0;
+  // Pestaña activa compartida con el menú vertical del detalle (iPhone Duo).
+  int get currentIndex => HomeTabs.index.value;
   bool hasSettingsNotification = false;
 
   static const List<String> _notificationKeys = [
@@ -66,6 +68,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    HomeTabs.index.value = 0;
+    HomeTabs.index.addListener(_onTabChanged);
     _imageTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       setState(() {
         _currentImageIndex = (_currentImageIndex + 1) % _homeImages.length;
@@ -79,8 +83,13 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  void _onTabChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    HomeTabs.index.removeListener(_onTabChanged);
     _imageTimer?.cancel();
     super.dispose();
   }
@@ -129,20 +138,89 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void onTabSelected(int index) {
-    setState(() => currentIndex = index);
+    HomeTabs.index.value = index;
   }
 
   Future<void> onSettingsTap() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      MaterialPageRoute(
+        settings: AdaptiveLayout.fullWidthRoute,
+        builder: (_) => const SettingsScreen(),
+      ),
     );
     _checkSettingsNotification();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    // iPhone Duo abierto (u otra pantalla ancha en horizontal): contenido con
+    // ancho de teléfono centrado y menú vertical a la derecha.
+    if (AdaptiveLayout.isWide(context)) {
+      final safeRight = MediaQuery.paddingOf(context).right;
+      final safeLeft = MediaQuery.paddingOf(context).left;
+      return Scaffold(
+        body: Stack(
+          children: [
+            if (currentIndex == 2)
+              // Ver todas: filtros a la izquierda, tarjetas a todo el alto.
+              Positioned.fill(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 24 + safeLeft,
+                    right: 24 + safeRight + 84.5 + 24,
+                  ),
+                  child: ShowAllScreen(
+                    allWomen: widget.allWomen,
+                    wildcards: widget.wildcards,
+                    todaysFreeIds: widget.todaysFreeIds,
+                    wide: true,
+                  ),
+                ),
+              )
+            else
+            PhoneFrame(
+              child: Stack(
+                children: [
+                  _buildCurrentScreen(),
+                  AppHeader(
+                    hasNotification: hasSettingsNotification,
+                    onSettingsTap: onSettingsTap,
+                    showSettings: false,
+                  ),
+                ],
+              ),
+            ),
+            // Engranaje en círculo sombreado sobre el menú vertical.
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 24 + safeRight,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _SettingsCircleButton(
+                      hasNotification: hasSettingsNotification,
+                      onTap: onSettingsTap,
+                    ),
+                    const SizedBox(height: 16),
+                    VerticalTabBar(
+                      currentIndex: currentIndex,
+                      onTabSelected: onTabSelected,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Teléfono: igual que siempre. Pantalla grande en vertical: centrado.
+    return PhoneFrame(
+     child: Scaffold(
       body: Stack(
         children: [
           _buildCurrentScreen(),
@@ -156,6 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -191,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       case 3:
         return FavoritesScreen(
-          onNavigateToDaily: () => setState(() => currentIndex = 1),
+          onNavigateToDaily: () => HomeTabs.index.value = 1,
         );
       default:
         return _buildHomeContent();
@@ -322,6 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
+                              settings: AdaptiveLayout.fullWidthRoute,
                               builder: (_) => CardDetailScreen(woman: woman),
                             ),
                           );
@@ -335,6 +415,66 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Botón de Configuración para el iPhone Duo abierto: círculo blanco con la
+/// misma sombra del menú vertical, centrado sobre él.
+class _SettingsCircleButton extends StatelessWidget {
+  final bool hasNotification;
+  final VoidCallback onTap;
+
+  const _SettingsCircleButton({
+    required this.hasNotification,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.24),
+                  blurRadius: 16,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Center(
+              child: PhosphorIcon(
+                PhosphorIcons.gearSix(),
+                size: 28,
+                color: const Color(0xFFF70F3D),
+              ),
+            ),
+          ),
+          if (hasNotification)
+            Positioned(
+              right: 2,
+              top: 2,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
